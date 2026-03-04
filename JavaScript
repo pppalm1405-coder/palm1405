@@ -1,0 +1,112 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+// Config จากที่คุณกำหนด
+const firebaseConfig = {
+    apiKey: "AIzaSyAdZX2-DwIZiVcWTQ8oQmHG7vPLDdbD-Ec",
+    authDomain: "artiwara-e93e5.firebaseapp.com",
+    projectId: "artiwara-e93e5",
+    storageBucket: "artiwara-e93e5.firebasestorage.app",
+    messagingSenderId: "960432283419",
+    appId: "1:960432283419:web:33381a669fbc7c1135bdbe",
+    measurementId: "G-FECJG131F4"
+};
+
+// เริ่มต้นใช้งาน Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ดึง Elements ต่างๆ มาใช้งาน
+const userNameInput = document.getElementById('user-name');
+const userAgeInput = document.getElementById('user-age');
+const editProfileBtn = document.getElementById('edit-profile-btn');
+const saveProfileBtn = document.getElementById('save-profile-btn');
+
+const qrScanBtn = document.getElementById('qr-scan-btn');
+const manageItemsBtn = document.getElementById('manage-items-btn');
+
+const foodNameInput = document.getElementById('food-name');
+const foodKcalInput = document.getElementById('food-kcal');
+const addItemBtn = document.getElementById('add-item-btn');
+const calcKcalBtn = document.getElementById('calc-kcal-btn');
+
+const foodList = document.getElementById('food-list');
+const totalKcalValue = document.getElementById('total-kcal-value');
+
+// 1. ระบบจัดการข้อมูลผู้ใช้ (ล็อก/ปลดล็อก การแก้ไข)
+userNameInput.disabled = true;
+userAgeInput.disabled = true;
+
+editProfileBtn.addEventListener('click', () => {
+    userNameInput.disabled = false;
+    userAgeInput.disabled = false;
+    userNameInput.focus();
+    editProfileBtn.style.display = 'none';
+    saveProfileBtn.style.display = 'inline-block';
+});
+
+saveProfileBtn.addEventListener('click', () => {
+    userNameInput.disabled = true;
+    userAgeInput.disabled = true;
+    saveProfileBtn.style.display = 'none';
+    editProfileBtn.style.display = 'inline-block';
+    alert('บันทึกข้อมูลผู้ใช้เรียบร้อยแล้ว');
+});
+
+// 2. การทำงานของปุ่มเสริม
+qrScanBtn.addEventListener('click', () => {
+    // โค้ดส่วนนี้ตั้งไว้รองรับการเชื่อมไลบรารีกล้อง (เช่น html5-qrcode) ในอนาคต
+    alert('ระบบสแกน QR Code พร้อมทำงาน (กรุณาเชื่อมต่อไลบรารีกล้องเพื่อดึงข้อมูล)');
+});
+
+manageItemsBtn.addEventListener('click', () => {
+    alert('เข้าสู่โหมดการจัดการรายการ');
+});
+
+// 3. ระบบ Firebase & การคำนวณ
+let currentFoods = [];
+
+// ฟังก์ชันเพิ่มข้อมูลลง Firebase (Firestore)
+addItemBtn.addEventListener('click', async () => {
+    const name = foodNameInput.value.trim();
+    const kcal = Number(foodKcalInput.value);
+
+    if (name !== "" && kcal > 0) {
+        try {
+            await addDoc(collection(db, "foods"), {
+                name: name,
+                kcal: kcal,
+                timestamp: new Date()
+            });
+            foodNameInput.value = '';
+            foodKcalInput.value = '';
+        } catch (e) {
+            console.error("Error adding document: ", e);
+            alert("เกิดข้อผิดพลาดในการเชื่อมต่อ Firebase");
+        }
+    } else {
+        alert('กรุณากรอกชื่ออาหารและแคลอรี่ให้ถูกต้อง');
+    }
+});
+
+// ฟังก์ชันดึงข้อมูลแบบ Realtime จาก Firebase
+const q = query(collection(db, "foods"), orderBy("timestamp", "desc"));
+onSnapshot(q, (snapshot) => {
+    foodList.innerHTML = '';
+    currentFoods = [];
+    
+    snapshot.forEach((doc) => {
+        const data = doc.data();
+        currentFoods.push(data);
+        
+        const li = document.createElement('li');
+        li.innerHTML = `<span>🍔 ${data.name}</span> <span>${data.kcal} Kcal</span>`;
+        foodList.appendChild(li);
+    });
+});
+
+// ฟังก์ชันคำนวณ Kcal รวมเมื่อกดปุ่ม
+calcKcalBtn.addEventListener('click', () => {
+    const total = currentFoods.reduce((sum, item) => sum + item.kcal, 0);
+    totalKcalValue.innerText = total.toLocaleString(); // ใส่ลูกน้ำให้ตัวเลขดูง่าย
+});
