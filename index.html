@@ -1,1 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบคำนวณแคลอรี่</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="profile-section">
+            <div class="profile-pic-container">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile" id="profile-pic">
+            </div>
+            <div class="profile-info">
+                <input type="text" id="user-name" placeholder="ชื่อผู้ใช้" value="ชื่อผู้ใช้">
+                <input type="number" id="user-age" placeholder="อายุ" value="25">
+            </div>
+            <div class="profile-actions">
+                <button id="edit-profile-btn">แก้ไข</button>
+                <button id="save-profile-btn" style="display:none;">บันทึก</button>
+            </div>
+        </div>
 
+        <div class="top-actions">
+            <button id="qr-scan-btn" class="action-btn">📷 สแกน QR Code</button>
+            <button id="manage-items-btn" class="action-btn">⚙️ จัดการรายการ</button>
+        </div>
+
+        <div class="input-section">
+            <input type="text" id="food-name" placeholder="ชื่ออาหาร (เช่น ข้าวมันไก่)">
+            <input type="number" id="food-kcal" placeholder="จำนวนแคลอรี่ (Kcal)">
+            
+            <div class="button-group">
+                <button id="add-item-btn" class="primary-btn">➕ เพิ่มรายการ</button>
+                <button id="calc-kcal-btn" class="secondary-btn">🧮 คำนวณ Kcal</button>
+            </div>
+        </div>
+
+        <div class="list-section">
+            <h3>รายการอาหารวันนี้</h3>
+            <ul id="food-list">
+                </ul>
+            <div class="total-kcal">
+                รวมทั้งหมด: <span id="total-kcal-value">0</span> Kcal
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Prompt', sans-serif;
+}
+
+body {
+    background-color: #f0fdf4; /* สีเขียวอ่อนสบายตา */
+    display: flex;
+    justify-content: center;
+    color: #333;
+}
+
+.app-container {
+    width: 100%;
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ส่วนข้อมูลผู้ใช้ */
+.profile-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #dcfce7;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+#profile-pic {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #22c55e;
+    background: white;
+}
+
+.profile-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.profile-info input {
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 4px;
+    color: #166534;
+    font-weight: 500;
+}
+
+.profile-info input:focus {
+    border: 1px solid #22c55e;
+    background: white;
+    outline: none;
+}
+
+.profile-actions button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#edit-profile-btn { background: #f59e0b; color: white; }
+#save-profile-btn { background: #22c55e; color: white; }
+
+/* ปุ่มคำสั่งเสริม */
+.top-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* ส่วนรับข้อมูล */
+.input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.input-section input {
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+}
+
+.primary-btn {
+    flex: 1.5;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #22c55e;
+    color: white;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.secondary-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+/* รายการและผลรวม */
+.list-section h3 {
+    margin-bottom: 15px;
+    color: #15803d;
+}
+
+#food-list {
+    list-style: none;
+    margin-bottom: 20px;
+}
+
+#food-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.total-kcal {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: right;
+    color: #ef4444;
+    padding: 20px;
+    background: #fef2f2;
+    border-radius: 12px;
+}
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+// Config จากที่คุณกำหนด
+const firebaseConfig = {
+    apiKey: "AIzaSyAdZX2-DwIZiVcWTQ8oQmHG7vPLDdbD-Ec",
+    authDomain: "artiwara-e93e5.firebaseapp.com",
+    projectId: "artiwara-e93e5",
+    storageBucket: "artiwara-e93e5.firebasestorage.app",
+    messagingSenderId: "960432283419",
+    appId: "1:960432283419:web:33381a669fbc7c1135bdbe",
+    measurementId: "G-FECJG131F4"
+};
+
+// เริ่มต้นใช้งาน Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ดึง Elements ต่างๆ มาใช้งาน
+const userNameInput = document.getElementById('user-name');
+const userAgeInput = document.getElementById('user-age');
+const editProfileBtn = document.getElementById('edit-profile-btn');
+const saveProfileBtn = document.getElementById('save-profile-btn');
+
+const qrScanBtn = document.getElementById('qr-scan-btn');
+const manageItemsBtn = document.getElementById('manage-items-btn');
+
+const foodNameInput = document.getElementById('food-name');
+const foodKcalInput = document.getElementById('food-kcal');
+const addItemBtn = document.getElementById('add-item-btn');
+const calcKcalBtn = document.getElementById('calc-kcal-btn');
+
+const foodList = document.getElementById('food-list');
+const totalKcalValue = document.getElementById('total-kcal-value');
+
+// 1. ระบบจัดการข้อมูลผู้ใช้ (ล็อก/ปลดล็อก การแก้ไข)
+userNameInput.disabled = true;
+userAgeInput.disabled = true;
+
+editProfileBtn.addEventListener('click', () => {
+    userNameInput.disabled = false;
+    userAgeInput.disabled = false;
+    userNameInput.focus();
+    editProfileBtn.style.display = 'none';
+    saveProfileBtn.style.display = 'inline-block';
+});
+
+saveProfileBtn.addEventListener('click', () => {
+    userNameInput.disabled = true;
+    userAgeInput.disabled = true;
+    saveProfileBtn.style.display = 'none';
+    editProfileBtn.style.display = 'inline-block';
+    alert('บันทึกข้อมูลผู้ใช้เรียบร้อยแล้ว');
+});
+
+// 2. การทำงานของปุ่มเสริม
+qrScanBtn.addEventListener('click', () => {
+    // โค้ดส่วนนี้ตั้งไว้รองรับการเชื่อมไลบรารีกล้อง (เช่น html5-qrcode) ในอนาคต
+    alert('ระบบสแกน QR Code พร้อมทำงาน (กรุณาเชื่อมต่อไลบรารีกล้องเพื่อดึงข้อมูล)');
+});
+
+manageItemsBtn.addEventListener('click', () => {
+    alert('เข้าสู่โหมดการจัดการรายการ');
+});
+
+// 3. ระบบ Firebase & การคำนวณ
+let currentFoods = [];
+
+// ฟังก์ชันเพิ่มข้อมูลลง Firebase (Firestore)
+addItemBtn.addEventListener('click', async () => {
+    const name = foodNameInput.value.trim();
+    const kcal = Number(foodKcalInput.value);
+
+    if (name !== "" && kcal > 0) {
+        try {
+            await addDoc(collection(db, "foods"), {
+                name: name,
+                kcal: kcal,
+                timestamp: new Date()
+            });
+            foodNameInput.value = '';
+            foodKcalInput.value = '';
+        } catch (e) {
+            console.error("Error adding document: ", e);
+            alert("เกิดข้อผิดพลาดในการเชื่อมต่อ Firebase");
+        }
+    } else {
+        alert('กรุณากรอกชื่ออาหารและแคลอรี่ให้ถูกต้อง');
+    }
+});
+
+// ฟังก์ชันดึงข้อมูลแบบ Realtime จาก Firebase
+const q = query(collection(db, "foods"), orderBy("timestamp", "desc"));
+onSnapshot(q, (snapshot) => {
+    foodList.innerHTML = '';
+    currentFoods = [];
+    
+    snapshot.forEach((doc) => {
+        const data = doc.data();
+        currentFoods.push(data);
+        
+        const li = document.createElement('li');
+        li.innerHTML = `<span>🍔 ${data.name}</span> <span>${data.kcal} Kcal</span>`;
+        foodList.appendChild(li);
+    });
+});
+
+// ฟังก์ชันคำนวณ Kcal รวมเมื่อกดปุ่ม
+calcKcalBtn.addEventListener('click', () => {
+    const total = currentFoods.reduce((sum, item) => sum + item.kcal, 0);
+    totalKcalValue.innerText = total.toLocaleString(); // ใส่ลูกน้ำให้ตัวเลขดูง่าย
+});
